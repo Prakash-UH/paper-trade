@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PaperTrade Terminal — PAPER TRADING ONLY</title>
+<meta name="description" content="Paper trading simulator. Virtual money only. No real orders.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#070b12;color:#e8eef7}
+a{color:#5eead4}.top{position:sticky;top:0;z-index:5;background:rgba(7,11,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid #1c2940;padding:12px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:.5px;font-size:20px}.logo span{color:#2dd4bf}.badge{background:#7f1d1d;color:#fecaca;border:1px solid #ef4444;padding:5px 10px;border-radius:999px;font-weight:800;font-size:12px}
+.wrap{max-width:1280px;margin:auto;padding:14px}.warn{background:linear-gradient(90deg,#451a03,#111827);border:1px solid #f59e0b;color:#fde68a;padding:12px 14px;border-radius:14px;margin-bottom:14px;line-height:1.5}
+.grid{display:grid;grid-template-columns:320px 1fr 320px;gap:14px}.card{background:#0d1524;border:1px solid #1c2940;border-radius:16px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h2{margin:0 0 10px;font-size:16px}h3{margin:14px 0 8px;font-size:14px}.muted{color:#94a3b8;font-size:12px;line-height:1.5}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}.stat{background:#0d1524;border:1px solid #1c2940;border-radius:14px;padding:12px}.stat b{font-size:20px;display:block;margin-top:4px}.pos{color:#34d399}.neg{color:#fb7185}
+.stock{display:grid;grid-template-columns:1fr auto;gap:4px;padding:10px;border-radius:12px;cursor:pointer;border:1px solid transparent}.stock:hover{background:#111c30}.stock.sel{background:#12233d;border-color:#2dd4bf}.stock b{font-size:14px}.price{font-variant-numeric:tabular-nums;font-weight:800}
+button,input,select{background:#111c30;color:#e8eef7;border:1px solid #2a3b5c;border-radius:10px;padding:10px 12px;font:inherit}button{cursor:pointer;font-weight:800}button:hover{filter:brightness(1.2)}
+.buy{background:#065f46;border-color:#10b981}.sell{background:#7f1d1d;border-color:#ef4444}.primary{background:#0f766e;border-color:#2dd4bf}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}
+canvas{width:100%;height:320px;display:block;background:#08101d;border-radius:12px}.smallcanvas{height:180px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid #1c2940;text-align:left}th{color:#94a3b8}
+.log{max-height:260px;overflow:auto;font-size:13px;line-height:1.55}.log div{padding:7px 0;border-bottom:1px solid #16233a}
+.cond{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid #1c2940}.pill{padding:3px 9px;border-radius:999px;font-weight:900;font-size:11px}.pass{background:#064e3b;color:#6ee7b7}.fail{background:#7f1d1d;color:#fecaca}
+.verdict{font-size:22px;font-weight:950;text-align:center;padding:14px;border-radius:14px;background:#451a03;color:#fbbf24;border:1px solid #f59e0b;margin:12px 0}.verdict.ok{background:#064e3b;color:#6ee7b7;border-color:#10b981}
+.seg button.on{background:#0f766e;border-color:#2dd4bf}.full{grid-column:1/-1}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+@media(max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}canvas{height:260px}}
+</style></head><body>
+<header class="top"><div class="logo">PAPER<span>TRADE</span> TERMINAL</div><span class="badge">⚠ PAPER TRADING ONLY — REAL MONEY ILLA</span>
+<div class="row seg" style="max-width:260px;margin-left:auto"><button data-speed="1" class="on">1x</button><button data-speed="5">5x</button><button data-speed="20">20x</button></div></header>
+<main class="wrap">
+<div class="warn"><b>Disclaimer:</b> Idhu simulation dhaan. Virtual ₹1,00,000, fake prices, <b>no broker, no real order, no real money</b>. Real trading-la panam loss aagalam. Paper result nalla irundhalum real market-la guarantee kedayadhu.</div>
+<section class="stats">
+<div class="stat"><span class="muted">Cash (virtual)</span><b id="cash">—</b></div>
+<div class="stat"><span class="muted">Total Equity</span><b id="equity">—</b></div>
+<div class="stat"><span class="muted">Unrealised P&amp;L <span title="Innum sell pannadha holding-oda profit/loss">ⓘ</span></span><b id="upl">—</b></div>
+<div class="stat"><span class="muted">Realised P&amp;L <span title="Sell panni mudicha profit/loss">ⓘ</span></span><b id="rpl">—</b></div>
+</section>
+<div class="grid">
+<section class="card"><h2>📈 Watchlist</h2><p class="muted">Stock tap pannu, chart maarum. Prices simulated — real NSE price illa.</p><div id="watch"></div></section>
+<section class="card"><h2 id="chartTitle">Chart</h2><canvas id="chart" width="900" height="420"></canvas>
+<p class="muted">Candlestick: green = price mela poachu, red = keela vandhuchu. MA line = average price trend.</p>
+<h3>Trade pannu (paper)</h3><div class="row"><input id="qty" type="number" min="1" value="10" aria-label="Quantity"><button class="buy" id="buyBtn">BUY</button><button class="sell" id="sellBtn">SELL</button></div>
+<p class="muted" id="tradeMsg"></p>
+<h3>Holdings</h3><div id="holdings"></div></section>
+<aside class="card"><h2>🤖 AI Bot (Paper)</h2>
+<label class="muted">Strategy</label><select id="strategy" style="width:100%;margin:6px 0 10px">
+<option value="ma">MA Crossover — trend follow</option><option value="rsi">RSI Mean Reversion — oversold buy</option><option value="mom">Momentum — vegama pora stock</option></select>
+<p class="muted">Bot position size: equity-la 10%. Stop-loss 2% (loss limit), Take-profit 4% (profit book). Bot-um paper dhaan.</p>
+<button id="botBtn" class="primary" style="width:100%">BOT ON PANNU</button>
+<h3>Bot decisions — yen indha trade?</h3><div class="log" id="botLog"><div class="muted">Bot innum start aagala.</div></div>
+<h3>Account</h3><button id="resetBtn" style="width:100%">Reset ₹1,00,000</button></aside>
+</div>
+<div class="two">
+<section class="card"><h2>🧪 Backtest</h2><p class="muted">Past simulated 500 candles-la strategy test. Idhu future guarantee illa.</p>
+<div class="row"><select id="btStrategy"><option value="ma">MA Crossover</option><option value="rsi">RSI Mean Reversion</option><option value="mom">Momentum</option></select><button class="primary" id="btBtn">Backtest Run</button></div>
+<div id="btOut" style="margin-top:10px"></div><canvas id="equityChart" class="smallcanvas" width="700" height="260"></canvas></section>
+<section class="card"><h2>🚦 Real Trade Condition Check</h2><p class="muted">Ellame PASS aana dhaan “ready” nu solla mudiyum. Appavum risk irukku — first chinna amount, loss afford panna mudiyura panam mattum.</p>
+<div id="conds"></div><div class="verdict" id="verdict">INNUM READY ILLA</div>
+<p class="muted">⚠ Real trading can lose money. Paper/backtest results do not guarantee real profit.</p></section>
+</div>
+<section class="card" style="margin-top:14px"><h2>🧾 Trade History</h2><div class="log" id="history"></div></section>
+<p class="muted" style="text-align:center;margin:18px">PaperTrade Terminal • Virtual money only • Portfolio-la add pannala — Guruprakash sonna apram dhaan</p>
+</main>
+<script>
+const START={RELIANCE:2985,TCS:4120,INFY:1865,HDFCBANK:1740,SBIN:812,TATAMOTORS:985,ITC:512,WIPRO:565};
+let stocks={},selected='RELIANCE',speed=1,timer=null,botOn=false,botPos={};
+const fmt=n=>'₹'+Number(n).toLocaleString('en-IN',{maximumFractionDigits:2});
+const pct=n=>(n>=0?'+':'')+n.toFixed(2)+'%';
+function seedHist(p){let a=[],x=p*(0.94+Math.random()*0.04);for(let i=0;i<140;i++){x*=1+(Math.random()-0.495)*0.008;a.push(x)}a[a.length-1]=p;return a}
+Object.entries(START).forEach(([s,p])=>stocks[s]={price:p,open:p,hist:seedHist(p),trend:(Math.random()-.5)*0.0012,vol:0.0035+Math.random()*0.004,regime:0});
+let acct=JSON.parse(localStorage.getItem('papertrade-v1')||'null')||{cash:100000,holdings:{},trades:[],realized:0,days:[]};
+function save(){const today=new Date().toISOString().slice(0,10);if(!acct.days.includes(today))acct.days.push(today);localStorage.setItem('papertrade-v1',JSON.stringify(acct))}
+function equity(){return acct.cash+Object.entries(acct.holdings).reduce((t,[s,h])=>t+h.qty*stocks[s].price,0)}
+function upl(){return Object.entries(acct.holdings).reduce((t,[s,h])=>t+(stocks[s].price-h.avg)*h.qty,0)}
+function ma(a,n){if(a.length<n)return null;return a.slice(-n).reduce((x,y)=>x+y,0)/n}
+function rsi(a,n=14){if(a.length<=n)return 50;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function signal(sym,strat){const h=stocks[sym].hist,p=stocks[sym].price;
+ if(strat==='ma'){let f=ma(h,5),s=ma(h,20);return{buy:f>s,sell:f<s,why:`MA5 ${f.toFixed(1)} ${f>s?'>':'<'} MA20 ${s.toFixed(1)} — trend ${f>s?'up':'down'}`}}
+ if(strat==='rsi'){let r=rsi(h);return{buy:r<32,sell:r>68,why:`RSI ${r.toFixed(0)} — ${r<32?'oversold, bounce chance':r>68?'overbought, careful':'neutral zone'}`}}
+ let m=(p/h[h.length-11]-1)*100;return{buy:m>0.7,sell:m<-0.7,why:`10-tick momentum ${pct(m)} — ${m>0.7?'strong vegam':m<-0.7?'weak vegam':'sideways'}`}}
+function trade(sym,side,qty,who='Manual'){qty=Math.floor(qty);const p=stocks[sym].price;if(qty<=0)return'Qty correct-a podu da';
+ if(side==='BUY'){const cost=p*qty;if(cost>acct.cash)return'Cash pathala da';acct.cash-=cost;let h=acct.holdings[sym]||{qty:0,avg:0};h.avg=(h.avg*h.qty+cost)/(h.qty+qty);h.qty+=qty;acct.holdings[sym]=h;acct.trades.unshift({t:Date.now(),sym,side,qty,price:p,who});save();render();return `${sym} ${qty} BUY @ ${fmt(p)} (paper)`}
+ let h=acct.holdings[sym];if(!h||h.qty<qty)return'Holding illa / qty adhigam da';const pnl=(p-h.avg)*qty;acct.cash+=p*qty;acct.realized+=pnl;h.qty-=qty;if(h.qty===0)delete acct.holdings[sym];acct.trades.unshift({t:Date.now(),sym,side,qty,price:p,who,pnl});save();render();return `${sym} ${qty} SELL @ ${fmt(p)} • P&L ${fmt(pnl)} (paper)`}
+function tick(){Object.values(stocks).forEach(st=>{if(Math.random()<0.01){st.trend=(Math.random()-.5)*0.002;st.vol=0.002+Math.random()*0.007}const shock=(Math.random()+Math.random()+Math.random()-1.5)/1.5;st.price=Math.max(1,st.price*(1+st.trend+shock*st.vol));st.hist.push(st.price);if(st.hist.length>220)st.hist.shift()});
+ if(botOn)botStep();render()}
+function botStep(){const strat=document.getElementById('strategy').value;
+ // SL/TP first
+ Object.entries(botPos).forEach(([sym,pos])=>{const p=stocks[sym].price,ch=(p/pos.entry-1)*100;
+  if(ch<=-2||ch>=4){const msg=trade(sym,'SELL',Math.min(pos.qty,(acct.holdings[sym]||{}).qty||0),'Bot');logBot(`${sym}: ${ch<=-2?'Stop-loss':'Take-profit'} hit (${pct(ch)}). ${msg}`);delete botPos[sym]}});
+ Object.keys(stocks).forEach(sym=>{const sig=signal(sym,strat);
+  if(sig.buy&&!botPos[sym]&&Math.random()<0.35){const qty=Math.max(1,Math.floor(equity()*0.10/stocks[sym].price));const msg=trade(sym,'BUY',qty,'Bot');if(msg.includes('BUY')){botPos[sym]={qty,entry:stocks[sym].price};logBot(`${sym} BUY — ${sig.why}. Size 10%, SL -2%, TP +4%.`)}}
+  else if(sig.sell&&botPos[sym]){const msg=trade(sym,'SELL',Math.min(botPos[sym].qty,(acct.holdings[sym]||{}).qty||0),'Bot');logBot(`${sym} SELL — ${sig.why}. ${msg}`);delete botPos[sym]}})}
+function logBot(m){const el=document.getElementById('botLog');if(el.querySelector('.muted'))el.innerHTML='';el.insertAdjacentHTML('afterbegin',`<div>🤖 ${new Date().toLocaleTimeString('en-IN')} — ${m}</div>`)}
+function drawChart(){const c=document.getElementById('chart'),x=c.getContext('2d'),h=stocks[selected].hist.slice(-90);x.clearRect(0,0,c.width,c.height);
+ const min=Math.min(...h)*0.998,max=Math.max(...h)*1.002,Y=v=>c.height-30-(v-min)/(max-min)*(c.height-60);
+ x.strokeStyle='#1c2940';for(let i=0;i<5;i++){let y=30+i*(c.height-60)/4;x.beginPath();x.moveTo(0,y);x.lineTo(c.width,y);x.stroke();x.fillStyle='#94a3b8';x.fillText(fmt(max-(max-min)*i/4),8,y-4)}
+ const cw=c.width/30;for(let i=0;i<30;i++){const seg=h.slice(i*3,i*3+3);if(!seg.length)continue;const o=seg[0],cl=seg[seg.length-1],hi=Math.max(...seg),lo=Math.min(...seg),cx=i*cw+cw/2;x.strokeStyle=cl>=o?'#34d399':'#fb7185';x.fillStyle=x.strokeStyle;x.beginPath();x.moveTo(cx,Y(hi));x.lineTo(cx,Y(lo));x.stroke();x.fillRect(cx-cw*0.32,Y(Math.max(o,cl)),cw*0.64,Math.max(2,Math.abs(Y(o)-Y(cl))))}
+ x.strokeStyle='#f59e0b';x.lineWidth=2;x.beginPath();h.forEach((v,i)=>{if(i<19)return;const m=ma(h.slice(0,i+1),20),px=i/(h.length-1)*c.width;i===19?x.moveTo(px,Y(m)):x.lineTo(px,Y(m))});x.stroke();x.lineWidth=1}
+function render(){document.getElementById('cash').textContent=fmt(acct.cash);document.getElementById('equity').textContent=fmt(equity());
+ const u=upl(),r=acct.realized;let ue=document.getElementById('upl'),re=document.getElementById('rpl');ue.textContent=fmt(u);ue.className=u>=0?'pos':'neg';re.textContent=fmt(r);re.className=r>=0?'pos':'neg';
+ document.getElementById('watch').innerHTML=Object.entries(stocks).map(([s,st])=>{const ch=(st.price/st.open-1)*100;return `<div class="stock ${s===selected?'sel':''}" onclick="selected='${s}';render()"><div><b>${s}</b><div class="muted">Simulated NSE</div></div><div style="text-align:right"><div class="price">${fmt(st.price)}</div><div class="${ch>=0?'pos':'neg'}">${pct(ch)}</div></div></div>`}).join('');
+ const st=stocks[selected];document.getElementById('chartTitle').textContent=`${selected} — ${fmt(st.price)} (${pct((st.price/st.open-1)*100)})`;
+ drawChart();
+ const hs=Object.entries(acct.holdings);document.getElementById('holdings').innerHTML=hs.length?`<table><tr><th>Stock</th><th>Qty</th><th>Avg</th><th>P&L</th></tr>${hs.map(([s,h])=>{const p=(stocks[s].price-h.avg)*h.qty;return `<tr><td><b>${s}</b></td><td>${h.qty}</td><td>${fmt(h.avg)}</td><td class="${p>=0?'pos':'neg'}">${fmt(p)}</td></tr>`}).join('')}</table>`:'<p class="muted">Holding illa. First paper buy pannu da.</p>';
+ document.getElementById('history').innerHTML=acct.trades.length?acct.trades.slice(0,60).map(t=>`<div>${new Date(t.t).toLocaleString('en-IN')} • <b class="${t.side==='BUY'?'pos':'neg'}">${t.side}</b> ${t.sym} x${t.qty} @ ${fmt(t.price)} • ${t.who}${t.pnl!==undefined?` • P&L <span class="${t.pnl>=0?'pos':'neg'}">${fmt(t.pnl)}</span>`:''}</div>`).join(''):'<div class="muted">Trade history illa.</div>';
+ conditions()}
+function conditions(){const closed=acct.trades.filter(t=>t.pnl!==undefined),wins=closed.filter(t=>t.pnl>0),losses=closed.filter(t=>t.pnl<=0);
+ const wr=closed.length?wins.length/closed.length*100:0,gp=wins.reduce((a,t)=>a+t.pnl,0),gl=Math.abs(losses.reduce((a,t)=>a+t.pnl,0)),pf=gl?gp/gl:(gp>0?99:0);
+ // max drawdown from realised equity path
+ let peak=100000,eq=100000,dd=0;[...acct.trades].reverse().forEach(t=>{if(t.pnl!==undefined){eq+=t.pnl;peak=Math.max(peak,eq);dd=Math.max(dd,(peak-eq)/peak*100)}});
+ const net=acct.realized+upl();
+ const list=[['Minimum 30 paper trades',acct.trades.length+' / 30',acct.trades.length>=30],
+ ['Win rate > 50% (closed trades)',closed.length?wr.toFixed(1)+'% ('+closed.length+' closed)':'0 closed',closed.length>=10&&wr>50],
+ ['Profit factor > 1.3',pf?pf.toFixed(2):'—',pf>1.3],
+ ['Max drawdown < 15%',dd.toFixed(2)+'%',closed.length>=10&&dd<15],
+ ['Net P&L positive',fmt(net),net>0],
+ ['At least 7 different days / sessions',acct.days.length+' / 7 days',acct.days.length>=7]];
+ document.getElementById('conds').innerHTML=list.map(([n,v,p])=>`<div class="cond"><div>${n}<div class="muted">Current: ${v}</div></div><span class="pill ${p?'pass':'fail'}">${p?'PASS':'FAIL'}</span></div>`).join('');
+ const ok=list.every(x=>x[2]),v=document.getElementById('verdict');v.textContent=ok?'CONDITIONS PASS — APPAVUM RISK IRUKKU, CHINNA AMOUNT LA START PANNU':'INNUM READY ILLA — PAPER-LA CONTINUE PANNU';v.className='verdict'+(ok?' ok':'')}
+function backtest(){const strat=document.getElementById('btStrategy').value;let p=1000,hist=[],trend=0;
+ for(let i=0;i<500;i++){if(i%70===0)trend=(Math.random()-.48)*0.002;p*=1+trend+(Math.random()-.5)*0.016;hist.push(p)}
+ let cash=100000,qty=0,entry=0,trades=[],curve=[];
+ const sigAt=i=>{const h=hist.slice(0,i+1);if(strat==='ma'){let f=ma(h,5),s=ma(h,20);return{buy:f>s,sell:f<s}}if(strat==='rsi'){let r=rsi(h);return{buy:r<32,sell:r>68}}let m=(h[i]/h[i-10]-1)*100;return{buy:m>0.7,sell:m<-0.7}};
+ for(let i=25;i<hist.length;i++){const s=sigAt(i);if(s.buy&&!qty){qty=Math.floor(cash*0.95/hist[i]);entry=hist[i];cash-=qty*hist[i]}
+  else if(qty&&(s.sell||hist[i]<=entry*0.98||hist[i]>=entry*1.04)){const pnl=(hist[i]-entry)*qty;cash+=qty*hist[i];trades.push(pnl);qty=0}
+  curve.push(cash+qty*hist[i])}
+ if(qty){trades.push((hist.at(-1)-entry)*qty);cash+=qty*hist.at(-1);curve.push(cash)}
+ const wins=trades.filter(x=>x>0),gp=wins.reduce((a,b)=>a+b,0),gl=Math.abs(trades.filter(x=>x<=0).reduce((a,b)=>a+b,0));
+ let peak=100000,dd=0;curve.forEach(v=>{peak=Math.max(peak,v);dd=Math.max(dd,(peak-v)/peak*100)});
+ document.getElementById('btOut').innerHTML=`<table><tr><td>Return</td><td><b class="${cash>=100000?'pos':'neg'}">${pct((cash/100000-1)*100)}</b> (${fmt(cash)})</td></tr>
+ <tr><td>Total trades</td><td>${trades.length}</td></tr><tr><td>Win rate</td><td>${trades.length?(wins.length/trades.length*100).toFixed(1):0}%</td></tr>
+ <tr><td>Max drawdown</td><td>${dd.toFixed(2)}%</td></tr><tr><td>Profit factor</td><td>${gl?(gp/gl).toFixed(2):(gp?'∞':'—')}</td></tr></table>`;
+ const c=document.getElementById('equityChart'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);const min=Math.min(...curve),max=Math.max(...curve);
+ x.strokeStyle='#2dd4bf';x.lineWidth=2;x.beginPath();curve.forEach((v,i)=>{const px=i/(curve.length-1)*c.width,py=c.height-15-(v-min)/((max-min)||1)*(c.height-30);i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke();x.lineWidth=1}
+document.getElementById('buyBtn').onclick=()=>document.getElementById('tradeMsg').textContent=trade(selected,'BUY',+document.getElementById('qty').value);
+document.getElementById('sellBtn').onclick=()=>document.getElementById('tradeMsg').textContent=trade(selected,'SELL',+document.getElementById('qty').value);
+document.getElementById('botBtn').onclick=e=>{botOn=!botOn;e.target.textContent=botOn?'BOT OFF PANNU':'BOT ON PANNU';logBot(botOn?'Bot ON — paper trades start. Strategy: '+document.getElementById('strategy').selectedOptions[0].text:'Bot OFF.')};
+document.getElementById('btBtn').onclick=backtest;
+document.getElementById('resetBtn').onclick=()=>{if(confirm('Paper account reset pannava? History clear aagum.')){acct={cash:100000,holdings:{},trades:[],realized:0,days:[]};botPos={};save();render()}};
+document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x===b));start()});
+function start(){clearInterval(timer);timer=setInterval(tick,Math.max(90,1500/speed))}
+save();render();backtest();start();
+</script></body></html>
