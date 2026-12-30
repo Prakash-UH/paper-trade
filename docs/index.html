@@ -289,7 +289,7 @@ function optCalc(){const p=optParams(),legs=legsFor(optStrat,p),T=p.days/365,r=0
  const agg=k=>legs.reduce((t,l)=>t+l.side*l[k],0);
  $('kPrem').textContent=fmt(prem*p.lot)+(prem>=0?' debit':' credit');
  $('kMaxP').textContent=slopeHi>0?'Unlimited':fmt(maxP);
- $('kMaxL').textContent=(slopeHi<0||slopeLo<0)?'⚠ Unlimited':fmt(maxL);
+ $('kMaxL').textContent=(slopeHi<0)?'⚠ Unlimited':fmt(maxL);
  $('kBE').textContent=bes.length?bes.map(b=>Math.round(b).toLocaleString('en-IN')).join(' / '):'—';
  $('kDelta').textContent=(agg('delta')*p.lot).toFixed(2);
  $('kTheta').textContent=fmt(agg('theta')*p.lot);
