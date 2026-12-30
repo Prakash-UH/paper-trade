@@ -41,7 +41,8 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 <h3>Holdings</h3><div id="holdings"></div></section>
 <aside class="card"><h2>🤖 AI Bot (Paper)</h2>
 <label class="muted">Strategy</label><select id="strategy" style="width:100%;margin:6px 0 10px">
-<option value="ma">MA Crossover — trend follow</option><option value="rsi">RSI Mean Reversion — oversold buy</option><option value="mom">Momentum — vegama pora stock</option></select>
+<option value="dual">⭐ Dual Momentum — best backtest (12-1 + market gate)</option><option value="ma">MA Crossover — trend follow</option><option value="rsi">RSI Mean Reversion — oversold buy</option><option value="mom">Momentum — vegama pora stock</option></select>
+<p class="muted"><b>Dual Momentum (real-data backtest winner):</b> long-term momentum-la top stocks mattum, market trend down-na cash. App-la simulated ticks-ku adapt panniyachu (MA60 = 200DMA proxy, 100-tick momentum, top-3) — real strategy monthly rebalance, idhu exact copy illa. Backtest details: BEST-STRATEGY-REPORT.md.</p>
 <p class="muted">Bot position size: equity-la 10%. Stop-loss 2%, Take-profit 4%. Sell pannadhuku apram 20 ticks cooldown, minimum hold 15 ticks (SL/TP exempt), signal 3 ticks confirm aaganum. Ovvoru trade-kum 0.05% brokerage+slippage cost. Bot-um paper dhaan.</p><p class="muted" id="botStats"></p>
 <button id="botBtn" class="primary" style="width:100%">BOT ON PANNU</button>
 <h3>Bot decisions — yen indha trade?</h3><div class="log" id="botLog"><div class="muted">Bot innum start aagala.</div></div>
@@ -49,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 </div>
 <div class="two">
 <section class="card"><h2>🧪 Backtest</h2><p class="muted">Seeded simulated historical data — 500 candles, fixed seed, so same strategy = same result ovvoru run-um. Real past data illa, future guarantee-um illa. 0.05% cost included.</p>
-<div class="row"><select id="btStrategy"><option value="ma">MA Crossover</option><option value="rsi">RSI Mean Reversion</option><option value="mom">Momentum</option></select><button class="primary" id="btBtn">Backtest Run</button></div>
+<div class="row"><select id="btStrategy"><option value="dual">⭐ Dual Momentum (adapted)</option><option value="ma">MA Crossover</option><option value="rsi">RSI Mean Reversion</option><option value="mom">Momentum</option></select><button class="primary" id="btBtn">Backtest Run</button></div>
 <div id="btOut" style="margin-top:10px"><p class="muted">Innum run pannala — strategy select panni “Backtest Run” press pannu da.</p></div><canvas id="equityChart" class="smallcanvas" width="700" height="260"></canvas></section>
 <section class="card"><h2>🚦 Real Trade Condition Check</h2><p class="muted">Ellame PASS aana dhaan “ready” nu solla mudiyum. Appavum risk irukku — first chinna amount, loss afford panna mudiyura panam mattum.</p>
 <div id="conds"></div><div class="verdict" id="verdict">INNUM READY ILLA</div>
@@ -73,7 +74,18 @@ function equity(){return acct.cash+Object.entries(acct.holdings).reduce((t,[s,h]
 function upl(){return Object.entries(acct.holdings).reduce((t,[s,h])=>t+(stocks[s].price-h.avg)*h.qty,0)}
 function ma(a,n){if(a.length<n)return null;return a.slice(-n).reduce((x,y)=>x+y,0)/n}
 function rsi(a,n=14){if(a.length<=n)return 50;let g=0,l=0;for(let i=a.length-n;i<a.length;i++){let d=a[i]-a[i-1];if(d>0)g+=d;else l-=d}return l===0?100:100-100/(1+g/l)}
+function dualMom(sym){const h=stocks[sym].hist;if(h.length<110)return null;return h[h.length-11]/h[h.length-110]-1}
 function signal(sym,strat){const h=stocks[sym].hist,p=stocks[sym].price;
+ if(strat==='dual'){const m=dualMom(sym),trend=ma(h,60);
+  // market gate: average of all stocks vs their MA60 (Nifty 200DMA proxy)
+  let above=0,total=0;Object.keys(stocks).forEach(s=>{const mm=ma(stocks[s].hist,60);if(mm){total++;if(stocks[s].price>mm)above++}});
+  const gate=total&&above/total>=0.5;
+  const ranked=Object.keys(stocks).map(s=>[dualMom(s),s]).filter(x=>x[0]!==null).sort((a,b)=>b[0]-a[0]);
+  const rank=ranked.findIndex(x=>x[1]===sym)+1;
+  if(m===null||!trend)return{buy:false,sell:false,why:'Dual Momentum: data pathala, wait pannu'};
+  const buy=gate&&rank<=3&&m>0&&p>trend;
+  const sell=!gate||rank>3||m<=0||p<trend;
+  return{buy,sell,why:`Dual Momentum: 100-tick momentum ${pct(m*100)}, rank #${rank}/8, market gate ${gate?'ON (trend up)':'OFF (cash-la iru)'}, price MA60 ${p>trend?'mela':'keela'}`}}
  if(strat==='ma'){let f=ma(h,5),s=ma(h,20),pf=ma(h.slice(0,-1),5),ps=ma(h.slice(0,-1),20);const crossUp=pf<=ps&&f>s,crossDown=pf>=ps&&f<s;return{buy:crossUp,sell:crossDown,why:`MA5 ${f.toFixed(1)} ${crossUp?'MA20-a cross panni mela poachu ↑':crossDown?'MA20-a cross panni keela vandhuchu ↓':'MA20 '+(f>s?'mela':'keela')+' irukku, cross innum illa'}`}}
  if(strat==='rsi'){let r=rsi(h);return{buy:r<32,sell:r>68,why:`RSI ${r.toFixed(0)} — ${r<32?'oversold, bounce chance':r>68?'overbought, careful':'neutral zone'}`}}
  let m=(p/h[h.length-11]-1)*100;return{buy:m>0.25,sell:m<-0.25,why:`10-tick momentum ${pct(m)} — ${m>0.25?'strong vegam':m<-0.25?'weak vegam':'sideways'}`}}
@@ -129,7 +141,7 @@ function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a
 function backtest(){const strat=document.getElementById('btStrategy').value,rng=mulberry32(42);let p=1000,hist=[],trend=0;
  for(let i=0;i<500;i++){if(i%70===0)trend=(rng()-.48)*0.0012;p*=1+trend+(rng()-.5)*0.01;hist.push(p)}
  let cash=100000,qty=0,entry=0,trades=[],curve=[];
- const sigAt=i=>{const h=hist.slice(0,i+1);if(strat==='ma'){let f=ma(h,5),s=ma(h,20),pf=ma(h.slice(0,-1),5),ps=ma(h.slice(0,-1),20);return{buy:pf<=ps&&f>s,sell:pf>=ps&&f<s}}if(strat==='rsi'){let r=rsi(h);return{buy:r<32,sell:r>68}}let m=(h[i]/h[i-10]-1)*100;return{buy:m>0.25,sell:m<-0.25}};
+ const sigAt=i=>{const h=hist.slice(0,i+1);if(strat==='dual'){if(i<110)return{buy:false,sell:false};const m=h[i-10]/h[i-109]-1,t=ma(h,60);return{buy:m>0&&h[i]>t,sell:m<=0||h[i]<t}}if(strat==='ma'){let f=ma(h,5),s=ma(h,20),pf=ma(h.slice(0,-1),5),ps=ma(h.slice(0,-1),20);return{buy:pf<=ps&&f>s,sell:pf>=ps&&f<s}}if(strat==='rsi'){let r=rsi(h);return{buy:r<32,sell:r>68}}let m=(h[i]/h[i-10]-1)*100;return{buy:m>0.25,sell:m<-0.25}};
  for(let i=25;i<hist.length;i++){const s=sigAt(i);if(s.buy&&!qty){qty=Math.floor(cash*0.95/(hist[i]*(1+COST)));entry=hist[i];cash-=qty*hist[i]*(1+COST)}
   else if(qty&&(s.sell||hist[i]<=entry*0.98||hist[i]>=entry*1.04)){const pnl=(hist[i]-entry)*qty-hist[i]*qty*COST-entry*qty*COST;cash+=qty*hist[i]*(1-COST);trades.push(pnl);qty=0}
   curve.push(cash+qty*hist[i])}
