@@ -21,11 +21,75 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 .seg button.on{background:#0f766e;border-color:#2dd4bf}.full{grid-column:1/-1}.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
 @media(max-width:640px){.top{padding:8px 10px;gap:8px}.logo{font-size:15px}.badge{font-size:10px;padding:4px 7px}.top .seg{max-width:170px!important}.top button{padding:7px 8px}}
 @media(max-width:1000px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}canvas{height:260px}}
-</style></head><body>
+</style>
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<style>
+.hero{position:relative;border-radius:22px;overflow:hidden;border:1px solid #24405f;background:radial-gradient(900px 420px at 75% 20%,#134e4a55,transparent),radial-gradient(700px 400px at 15% 90%,#713f1255,transparent),linear-gradient(135deg,#08111f,#0b1a2e 55%,#071018);min-height:430px;margin-bottom:14px}
+#hero3d{position:absolute;inset:0;touch-action:pan-y;cursor:grab}#hero3d:active{cursor:grabbing}#hero3d canvas{width:100%;height:100%;background:transparent;border-radius:0}
+.hero-in{position:relative;z-index:2;padding:34px;max-width:640px;pointer-events:none}.hero-in a,.hero-in button{pointer-events:auto}
+.hero h1{font-size:clamp(38px,6vw,72px);line-height:.95;margin:10px 0;letter-spacing:-1px}.hero h1 span{background:linear-gradient(90deg,#2dd4bf,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent}
+.eyebrow{color:#5eead4;font-weight:900;letter-spacing:2px;font-size:12px}.hero p{color:#cbd5e1;line-height:1.6}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.chip{background:#0d1524cc;border:1px solid #2a3b5c;border-radius:999px;padding:7px 12px;font-size:12px;font-weight:800;backdrop-filter:blur(6px)}
+.draghint{position:absolute;right:16px;bottom:14px;z-index:2;background:#0009;border:1px solid #2a3b5c;padding:6px 11px;border-radius:999px;font-size:11px;font-weight:900;letter-spacing:1px}
+.glass{background:linear-gradient(160deg,#101d33,#0a1322);border:1px solid #24405f;border-radius:18px;padding:18px;box-shadow:0 18px 45px rgba(0,0,0,.35)}
+.optgrid{display:grid;grid-template-columns:340px 1fr;gap:14px}.stratbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stratbtns button.on{background:#0f766e;border-color:#2dd4bf}
+label.f{display:block;margin:10px 0 4px;color:#94a3b8;font-size:12px;font-weight:700}input[type=range]{width:100%;padding:0}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.kpi{background:#0d1524;border:1px solid #1c2940;border-radius:12px;padding:10px}.kpi b{display:block;font-size:17px;margin-top:3px}
+.scrollx{overflow-x:auto}.scrollx table{min-width:640px}
+@media(max-width:900px){.optgrid{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.hero-in{padding:22px}.hero{min-height:520px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head><body>
 <header class="top"><div class="logo">PAPER<span>TRADE</span> TERMINAL</div><span class="badge">⚠ PAPER TRADING ONLY — REAL MONEY ILLA</span>
 <div class="row seg" style="max-width:260px;margin-left:auto"><button data-speed="1" class="on">1x</button><button data-speed="5">5x</button><button data-speed="20">20x</button></div></header>
 <main class="wrap">
+
+<section class="hero"><div id="hero3d" aria-label="3D candlestick city - drag to rotate"></div>
+<div class="hero-in"><div class="eyebrow">OPTIONS + MOMENTUM • PAPER ONLY</div>
+<h1>Trade the plan.<br><span>Not the hype.</span></h1>
+<p>Nifty &amp; Sensex options paper trading with Black-Scholes pricing, payoff diagrams and Greeks — plus a real-market Dual Momentum paper portfolio. Virtual money dhaan, real order kedayadhu.</p>
+<div class="chips"><span class="chip">NIFTY 25,144</span><span class="chip">SENSEX 81,882</span><span class="chip">INDIA VIX 13.13</span><span class="chip">Momentum gate: ON ✅</span><span class="chip">30 Dec 2026, ~1:05 PM IST</span></div>
+</div><div class="draghint">DRAG TO ROTATE · 3D</div></section>
 <div class="warn"><b>Disclaimer:</b> Idhu simulation dhaan. Virtual ₹1,00,000, fake prices, <b>no broker, no real order, no real money</b>. Real trading-la panam loss aagalam. Paper result nalla irundhalum real market-la guarantee kedayadhu.</div>
+
+<section class="glass" style="margin-bottom:14px" id="optionsSection">
+<h2 style="font-size:22px">🎯 Options Paper Trading — Nifty 50 &amp; Sensex</h2>
+<p class="muted">Black-Scholes theoretical premium (real exchange premium illa — bid/ask, IV skew, charges ellame real-la maarum). Spot/IV/expiry nee maathalam. <b>Options buying: theta daily premium-a saapidum.</b> <b>Options selling: margin venum, loss unlimited aagalam</b> — Short Strangle adhukku dhaan warning oda irukku. Paper-la first prove pannu.</p>
+<div class="optgrid">
+<div>
+<label class="f">Index</label><select id="optIndex" style="width:100%"><option value="NIFTY">NIFTY 50</option><option value="SENSEX">SENSEX</option></select>
+<label class="f">Spot price</label><input id="optSpot" type="number" step="1" style="width:100%">
+<label class="f">IV % (India VIX ~13.13 on 30 Dec)</label><input id="optIV" type="number" step="0.1" value="13.1" style="width:100%">
+<label class="f">Days to expiry (weekly)</label><input id="optDays" type="number" step="0.5" min="0.1" value="2" style="width:100%">
+<label class="f">Lot size (editable — exchange-la check pannu)</label><input id="optLot" type="number" step="1" min="1" style="width:100%">
+<label class="f">Strategy</label>
+<div class="stratbtns" id="stratBtns">
+<button data-strat="straddle" class="on">Long Straddle</button><button data-strat="condor">Iron Condor</button>
+<button data-strat="bullcall">Bull Call Spread</button><button data-strat="bearput">Bear Put Spread</button>
+<button data-strat="strangle" style="grid-column:1/-1">⚠ Short Strangle (unlimited risk)</button></div>
+<p class="muted" id="stratNote"></p>
+<button class="primary" id="optEntry" style="width:100%">PAPER ENTRY — theoretical premium-la</button>
+<p class="muted" id="optMsg"></p>
+</div>
+<div>
+<div class="kpis">
+<div class="kpi"><span class="muted">Net premium / lot</span><b id="kPrem">—</b></div>
+<div class="kpi"><span class="muted">Max profit / lot</span><b id="kMaxP" class="pos">—</b></div>
+<div class="kpi"><span class="muted">Max loss / lot</span><b id="kMaxL" class="neg">—</b></div>
+<div class="kpi"><span class="muted">Breakeven(s)</span><b id="kBE" style="font-size:14px">—</b></div>
+<div class="kpi"><span class="muted">Delta (per lot)</span><b id="kDelta">—</b></div>
+<div class="kpi"><span class="muted">Theta ₹/day/lot</span><b id="kTheta">—</b></div>
+<div class="kpi"><span class="muted">Vega ₹/1% IV/lot</span><b id="kVega">—</b></div>
+<div class="kpi"><span class="muted">Gamma (per lot)</span><b id="kGamma">—</b></div>
+</div>
+<canvas id="payoff" width="900" height="340" style="height:280px"></canvas>
+<label class="f">Spot move slider: <b id="sliderLbl"></b> — expiry P&amp;L / lot: <b id="sliderPnl"></b></label>
+<input type="range" id="optSlider" min="-5" max="5" step="0.1" value="0">
+<div class="scrollx"><table id="legsTable"></table></div>
+</div></div>
+<h3>📒 Open options paper positions</h3><div id="optPositions"><p class="muted">Innum entry illa.</p></div>
+<p class="muted">Backtest note: options-la “best strategy” nu YouTube guru solradhu mostly course selling dhaan. Evidence irukardhu: defined-risk spreads, position sizing, theta/IV purinjikardhu. Buying straddle/strangle big move illana theta-la loss; selling premium win-rate adhigam aana oru big move ella profit-um eduthurum. Adhaan paper-la rendu side-um paakanum.</p>
+</section>
 <section class="stats">
 <div class="stat"><span class="muted">Cash (virtual)</span><b id="cash">—</b></div>
 <div class="stat"><span class="muted">Total Equity</span><b id="equity">—</b></div>
@@ -56,6 +120,31 @@ table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;b
 <div id="conds"></div><div class="verdict" id="verdict">INNUM READY ILLA</div>
 <p class="muted">⚠ Real trading can lose money. Paper/backtest results do not guarantee real profit.</p></section>
 </div>
+
+<section class="glass" style="margin-top:14px" id="realSection">
+<h2 style="font-size:20px">🌍 Real Market Paper Portfolio — Dual Momentum Top-10</h2>
+<p class="muted">Real NSE prices (Yahoo Finance), entry <b>30 Dec 2026 ~1:06 PM IST intraday</b> (official close illa). Nifty 25,143.75 vs 200DMA 24,027.29 (+4.65%) — <b>gate ON</b>, so top-10 equal weight ₹10,000 each, ₹1,00,000 paper. Fractional qty = exact equal-weight tracking; real order-na whole shares dhaan. Current price nee update panna P&amp;L maarum (browser-la save aagum).</p>
+<div class="kpis"><div class="kpi"><span class="muted">Paper capital</span><b>₹1,00,000</b></div>
+<div class="kpi"><span class="muted">Current value</span><b id="realValue">—</b></div>
+<div class="kpi"><span class="muted">Paper P&amp;L</span><b id="realPnl">—</b></div>
+<div class="kpi"><span class="muted">Next rebalance</span><b style="font-size:14px">Month-end, Jan 2027</b></div></div>
+<div class="scrollx"><table id="realTable"></table></div>
+<button id="realReset">Current prices entry-ku reset pannu</button>
+<p class="muted">Rules: month-end signal, Nifty 200DMA keela-na full cash, illana 12-1 momentum positive + 200DMA mela iruka top-10. Daily price paathu panic sell panna koodadhu — adhaan strategy.</p>
+</section>
+<section class="glass" style="margin-top:14px">
+<h2 style="font-size:20px">🏆 Strategy Leaderboard — real-data backtest (2021-02 → 2026-12)</h2>
+<p class="muted">35 NSE large caps, monthly rebalance, 0.10% round-trip cost. Past performance future guarantee illa; survivorship bias returns-a inflate pannum.</p>
+<div class="scrollx"><table>
+<tr><th>Strategy</th><th>CAGR</th><th>Sharpe</th><th>Max DD</th><th>OOS CAGR*</th><th>Verdict</th></tr>
+<tr><td><b>⭐ Dual Momentum top-10</b></td><td>17.24%</td><td>1.27</td><td>-11.3%</td><td>7.79%</td><td>Winner — paper-la live</td></tr>
+<tr><td>Momentum 12-1 top-10</td><td>18.54%</td><td>1.19</td><td>-18.3%</td><td>6.33%</td><td>Return adhigam, risk-um adhigam</td></tr>
+<tr><td>Trend 200DMA top-10</td><td>12.06%</td><td>0.80</td><td>-23.6%</td><td>5.94%</td><td>Drawdown perusu</td></tr>
+<tr><td>Nifty buy &amp; hold</td><td>9.06%</td><td>0.70</td><td>-17.2%</td><td>5.51%</td><td>Benchmark</td></tr>
+<tr><td>RSI2 Connors</td><td>3.49%</td><td>0.44</td><td>-13.9%</td><td>3.41%</td><td>Weak</td></tr>
+<tr><td>Donchian breakout 55/20</td><td>3.81%</td><td>0.37</td><td>-20.5%</td><td>1.18%</td><td>Weak in India large caps</td></tr>
+</table></div><p class="muted">*OOS = out-of-sample 2024-01 → 2026-12. Edge koranjirukku, 2026-la Dual Momentum -2.68% — adhaan real money innum vendam, paper gate dhaan.</p>
+</section>
 <section class="card" style="margin-top:14px"><h2>🧾 Trade History</h2><div class="log" id="history"></div></section>
 <p class="muted" style="text-align:center;margin:18px">PaperTrade Terminal • Virtual money only • Portfolio-la add pannala — Guruprakash sonna apram dhaan</p>
 </main>
@@ -161,4 +250,142 @@ document.getElementById('resetBtn').onclick=()=>{if(confirm('Paper account reset
 document.querySelectorAll('[data-speed]').forEach(b=>b.onclick=()=>{speed=+b.dataset.speed;document.querySelectorAll('[data-speed]').forEach(x=>x.classList.toggle('on',x===b));start()});
 function start(){clearInterval(timer);timer=setInterval(tick,Math.max(90,1500/speed))}
 save();render();start();
-</script></body></html>
+</script>
+<script>
+// ===== Options paper trading (Black-Scholes) =====
+const OPT_CFG={NIFTY:{spot:25144,step:50,width:200,lot:25},SENSEX:{spot:81882,step:100,width:500,lot:10}};
+let optStrat='straddle';
+const $=id=>document.getElementById(id);
+function ncdf(x){return 0.5*(1+Math.erf(x/Math.SQRT2))}
+Math.erf=Math.erf||function(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);const y=1-((((1.061405429*t-1.453152027)*t+1.421413741)*t-0.284496736)*t+0.254829592)*t*Math.exp(-x*x);return s*y};
+function bs(S,K,T,r,sig,type){if(T<=0)return Math.max(0,type==='C'?S-K:K-S);
+ const d1=(Math.log(S/K)+(r+sig*sig/2)*T)/(sig*Math.sqrt(T)),d2=d1-sig*Math.sqrt(T);
+ const price=type==='C'?S*ncdf(d1)-K*Math.exp(-r*T)*ncdf(d2):K*Math.exp(-r*T)*ncdf(-d2)-S*ncdf(-d1);
+ const pdf=Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI);
+ const delta=type==='C'?ncdf(d1):ncdf(d1)-1, gamma=pdf/(S*sig*Math.sqrt(T)), vega=S*pdf*Math.sqrt(T)/100;
+ const theta=(-(S*pdf*sig)/(2*Math.sqrt(T))+(type==='C'?-r*K*Math.exp(-r*T)*ncdf(d2):r*K*Math.exp(-r*T)*ncdf(-d2)))/365;
+ return{price,delta,gamma,vega,theta}}
+function optParams(){const idx=$('optIndex').value;return{idx,spot:+$('optSpot').value||OPT_CFG[idx].spot,iv:(+$('optIV').value||13.1)/100,days:Math.max(0.1,+$('optDays').value||2),lot:Math.max(1,+$('optLot').value||OPT_CFG[idx].lot),step:OPT_CFG[idx].step,width:OPT_CFG[idx].width}}
+function legsFor(strat,p){const atm=Math.round(p.spot/p.step)*p.step,w=p.width;
+ const L=(side,type,K)=>({side,type,K});
+ if(strat==='straddle')return[L(1,'C',atm),L(1,'P',atm)];
+ if(strat==='strangle')return[L(-1,'C',atm+w),L(-1,'P',atm-w)];
+ if(strat==='condor')return[L(-1,'P',atm-w),L(1,'P',atm-2*w),L(-1,'C',atm+w),L(1,'C',atm+2*w)];
+ if(strat==='bullcall')return[L(1,'C',atm),L(-1,'C',atm+w)];
+ return[L(1,'P',atm),L(-1,'P',atm-w)]}
+const STRAT_NOTE={straddle:'Long Straddle: ATM call+put buy. Big move (either side) venum, illana theta daily premium-a saapidum. Max loss = premium paid.',
+condor:'Iron Condor: defined risk, range-bound market-la premium collect. Wings max loss-a cap pannum. IV high-la sell, IV low-la careful.',
+bullcall:'Bull Call Spread: defined risk bullish. Profit cap irukku, aana loss-um cap. Theta damage kammi.',
+bearput:'Bear Put Spread: defined risk bearish / hedge. Profit cap, loss cap.',
+strangle:'⚠ Short Strangle: OTM call+put sell. Premium varum, aana big move vandha loss UNLIMITED, margin-um perusu. Paper-la mattum first.'};
+function payoffAt(legs,prem,S){return legs.reduce((t,l)=>t+l.side*Math.max(0,l.type==='C'?S-l.K:l.K-S),0)-prem}
+function optCalc(){const p=optParams(),legs=legsFor(optStrat,p),T=p.days/365,r=0.065;
+ legs.forEach(l=>{const g=bs(p.spot,l.K,T,r,p.iv,l.type);l.prem=g.price;l.delta=g.delta;l.gamma=g.gamma;l.vega=g.vega;l.theta=g.theta});
+ const prem=legs.reduce((t,l)=>t+l.side*l.prem,0);
+ let vals=[];for(let i=0;i<=400;i++){const S=p.spot*(0.7+0.6*i/400);vals.push([S,payoffAt(legs,prem,S)*p.lot])}
+ const maxP=Math.max(...vals.map(v=>v[1])),maxL=Math.min(...vals.map(v=>v[1]));
+ const slopeHi=legs.reduce((t,l)=>t+(l.type==='C'?l.side:0),0),slopeLo=legs.reduce((t,l)=>t+(l.type==='P'?-l.side:0),0);
+ let bes=[];for(let i=1;i<vals.length;i++){if((vals[i-1][1]<0)!==(vals[i][1]<0)){const[a,fa]=vals[i-1],[b,fb]=vals[i];bes.push(a+(b-a)*(-fa)/(fb-fa))}}
+ const agg=k=>legs.reduce((t,l)=>t+l.side*l[k],0);
+ $('kPrem').textContent=fmt(prem*p.lot)+(prem>=0?' debit':' credit');
+ $('kMaxP').textContent=slopeHi>0?'Unlimited':fmt(maxP);
+ $('kMaxL').textContent=(slopeHi<0||slopeLo<0)?'⚠ Unlimited':fmt(maxL);
+ $('kBE').textContent=bes.length?bes.map(b=>Math.round(b).toLocaleString('en-IN')).join(' / '):'—';
+ $('kDelta').textContent=(agg('delta')*p.lot).toFixed(2);
+ $('kTheta').textContent=fmt(agg('theta')*p.lot);
+ $('kVega').textContent=fmt(agg('vega')*p.lot);
+ $('kGamma').textContent=(agg('gamma')*p.lot).toFixed(4);
+ $('stratNote').textContent=STRAT_NOTE[optStrat];
+ $('legsTable').innerHTML='<tr><th>Leg</th><th>Strike</th><th>Theoretical premium</th><th>Delta</th><th>Theta/day</th></tr>'+legs.map(l=>`<tr><td><b class="${l.side>0?'pos':'neg'}">${l.side>0?'BUY':'SELL'} ${l.type==='C'?'CALL':'PUT'}</b></td><td>${l.K.toLocaleString('en-IN')}</td><td>${fmt(l.prem)}</td><td>${l.delta.toFixed(3)}</td><td>${fmt(l.theta)}</td></tr>`).join('');
+ const move=+$('optSlider').value,S2=p.spot*(1+move/100);
+ $('sliderLbl').textContent=(move>=0?'+':'')+move.toFixed(1)+'% → '+Math.round(S2).toLocaleString('en-IN');
+ const sp=payoffAt(legs,prem,S2)*p.lot;$('sliderPnl').textContent=fmt(sp);$('sliderPnl').className=sp>=0?'pos':'neg';
+ drawPayoff(vals,p,S2);return{p,legs,prem}}
+function drawPayoff(vals,p,mark){const c=$('payoff'),x=c.getContext('2d');x.clearRect(0,0,c.width,c.height);
+ const lo=p.spot*0.9,hi=p.spot*1.1,sub=vals.filter(v=>v[0]>=lo&&v[0]<=hi);
+ const mn=Math.min(...sub.map(v=>v[1]),0),mx=Math.max(...sub.map(v=>v[1]),0),pad=(mx-mn)*0.15||100;
+ const X=s=>40+(s-lo)/(hi-lo)*(c.width-60),Y=v=>c.height-30-(v-mn+pad)/(mx-mn+2*pad)*(c.height-60);
+ x.strokeStyle='#334155';x.beginPath();x.moveTo(40,Y(0));x.lineTo(c.width-20,Y(0));x.stroke();
+ x.strokeStyle='#f59e0b';x.setLineDash([5,5]);x.beginPath();x.moveTo(X(p.spot),10);x.lineTo(X(p.spot),c.height-30);x.stroke();x.setLineDash([]);
+ x.fillStyle='#94a3b8';x.fillText('Spot '+Math.round(p.spot).toLocaleString('en-IN'),X(p.spot)+5,20);
+ x.lineWidth=3;for(let i=1;i<sub.length;i++){x.strokeStyle=sub[i][1]>=0?'#34d399':'#fb7185';x.beginPath();x.moveTo(X(sub[i-1][0]),Y(sub[i-1][1]));x.lineTo(X(sub[i][0]),Y(sub[i][1]));x.stroke()}x.lineWidth=1;
+ x.fillStyle='#e8eef7';x.beginPath();x.arc(X(mark),Y(payoffAt(legsFor(optStrat,p),optPremCache,mark)*p.lot),5,0,7);x.fill();
+ x.fillStyle='#94a3b8';x.fillText('Expiry payoff / lot (₹) vs spot',45,20)}
+let optPremCache=0;
+function optRefresh(){const o=optCalc();optPremCache=o.prem;optCalc();renderOptPositions()}
+function optSetIndex(){const c=OPT_CFG[$('optIndex').value];$('optSpot').value=c.spot;$('optLot').value=c.lot;optRefresh()}
+let optPos=JSON.parse(localStorage.getItem('papertrade-options-v1')||'[]');
+function saveOpt(){localStorage.setItem('papertrade-options-v1',JSON.stringify(optPos))}
+$('optEntry').onclick=()=>{const{p,legs,prem}=optCalc();
+ optPos.unshift({t:Date.now(),idx:p.idx,strat:optStrat,spot:p.spot,iv:p.iv*100,days:p.days,lot:p.lot,prem,legs:legs.map(l=>({side:l.side,type:l.type,K:l.K,prem:l.prem}))});
+ saveOpt();$('optMsg').textContent=`Paper entry done: ${p.idx} ${optStrat} @ spot ${Math.round(p.spot).toLocaleString('en-IN')}, net ${fmt(prem*p.lot)} ${prem>=0?'debit':'credit'} (theoretical). Real order illa.`;
+ renderOptPositions()};
+function renderOptPositions(){const el=$('optPositions');if(!el)return;
+ if(!optPos.length){el.innerHTML='<p class="muted">Innum entry illa. Strategy select panni PAPER ENTRY press pannu.</p>';return}
+ const p=optParams();
+ el.innerHTML='<div class="scrollx"><table><tr><th>Entry</th><th>Position</th><th>Entry spot / premium</th><th>Mark P&L (current inputs)</th><th></th></tr>'+optPos.map((o,i)=>{
+  let cur=0;o.legs.forEach(l=>{const g=bs(p.spot,l.K,Math.max(0.1,p.days)/365,0.065,p.iv,l.type);cur+=l.side*(typeof g==='number'?g:g.price)});
+  const pnl=(cur-o.prem)*o.lot;
+  return `<tr><td>${new Date(o.t).toLocaleString('en-IN')}</td><td><b>${o.idx} ${o.strat}</b><br><span class="muted">${o.legs.map(l=>(l.side>0?'B':'S')+l.type+' '+l.K).join(', ')} • lot ${o.lot}</span></td><td>${Math.round(o.spot).toLocaleString('en-IN')} / ${fmt(o.prem*o.lot)}</td><td class="${pnl>=0?'pos':'neg'}"><b>${fmt(pnl)}</b><br><span class="muted">spot ${Math.round(p.spot).toLocaleString('en-IN')}, ${p.days}d left, IV ${(p.iv*100).toFixed(1)}%</span></td><td><button onclick="optPos.splice(${i},1);saveOpt();renderOptPositions()">Close (paper)</button></td></tr>`}).join('')+'</table></div><p class="muted">Mark P&L current spot/IV/days inputs vechu Black-Scholes estimate dhaan. Real premium-la slippage + charges varum.</p>'}
+document.querySelectorAll('#stratBtns button').forEach(b=>b.onclick=()=>{optStrat=b.dataset.strat;document.querySelectorAll('#stratBtns button').forEach(x=>x.classList.toggle('on',x===b));optRefresh()});
+['optSpot','optIV','optDays','optLot','optSlider'].forEach(id=>$(id).addEventListener('input',optRefresh));
+$('optIndex').addEventListener('change',optSetIndex);
+optSetIndex();
+
+// ===== Real market paper portfolio =====
+const REAL_PICKS=[{"symbol": "APOLLOHOSP", "price": 9469.0, "momentum_12_1_pct": 32.27, "paper_qty": 1.0561, "weight_pct": 10.0}, {"symbol": "ICICIBANK", "price": 1635.9, "momentum_12_1_pct": 25.49, "paper_qty": 6.1128, "weight_pct": 10.0}, {"symbol": "JSWSTEEL", "price": 1296.8, "momentum_12_1_pct": 24.12, "paper_qty": 7.7113, "weight_pct": 10.0}, {"symbol": "SBIN", "price": 1077.6, "momentum_12_1_pct": 20.93, "paper_qty": 9.2799, "weight_pct": 10.0}, {"symbol": "TITAN", "price": 4770.0, "momentum_12_1_pct": 20.37, "paper_qty": 2.0964, "weight_pct": 10.0}, {"symbol": "KOTAKBANK", "price": 518.25, "momentum_12_1_pct": 18.65, "paper_qty": 19.2957, "weight_pct": 10.0}, {"symbol": "TECHM", "price": 908.85, "momentum_12_1_pct": 16.87, "paper_qty": 11.0029, "weight_pct": 10.0}, {"symbol": "SUNPHARMA", "price": 2143.6, "momentum_12_1_pct": 13.93, "paper_qty": 4.665, "weight_pct": 10.0}, {"symbol": "ULTRACEMCO", "price": 11667.0, "momentum_12_1_pct": 13.77, "paper_qty": 0.8571, "weight_pct": 10.0}, {"symbol": "AXISBANK", "price": 1391.2, "momentum_12_1_pct": 13.12, "paper_qty": 7.188, "weight_pct": 10.0}];
+let realCur=JSON.parse(localStorage.getItem('papertrade-real-v1')||'{}');
+function renderReal(){let total=0;
+ $('realTable').innerHTML='<tr><th>#</th><th>Stock</th><th>12-1 Momentum</th><th>Entry (30 Dec)</th><th>Paper qty</th><th>Current price (edit)</th><th>Value</th><th>P&L</th></tr>'+
+ REAL_PICKS.map((r,i)=>{const cur=realCur[r.symbol]||r.price,val=cur*r.paper_qty,pnl=val-10000;total+=val;
+  return `<tr><td>${i+1}</td><td><b>${r.symbol}</b></td><td class="pos">+${r.momentum_12_1_pct.toFixed(1)}%</td><td>${fmt(r.price)}</td><td>${r.paper_qty}</td><td><input type="number" step="0.05" value="${cur}" data-sym="${r.symbol}" class="realIn" style="width:120px;padding:6px"></td><td>${fmt(val)}</td><td class="${pnl>=0?'pos':'neg'}">${fmt(pnl)}</td></tr>`}).join('');
+ $('realValue').textContent=fmt(total);const pnl=total-100000;$('realPnl').textContent=fmt(pnl)+' ('+(pnl>=0?'+':'')+(pnl/1000).toFixed(2)+'%)';$('realPnl').className=pnl>=0?'pos':'neg';
+ document.querySelectorAll('.realIn').forEach(inp=>inp.onchange=()=>{realCur[inp.dataset.sym]=+inp.value;localStorage.setItem('papertrade-real-v1',JSON.stringify(realCur));renderReal()})}
+$('realReset').onclick=()=>{realCur={};localStorage.removeItem('papertrade-real-v1');renderReal()};
+renderReal();
+</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+<script type="module">
+// ===== 3D hero: candlestick city =====
+try{
+ const THREE=await import('three');
+ const el=document.getElementById('hero3d');
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<680?1.5:2));
+ el.appendChild(renderer.domElement);
+ const scene=new THREE.Scene();scene.fog=new THREE.Fog(0x08111f,18,42);
+ const camera=new THREE.PerspectiveCamera(45,1,0.1,100);camera.position.set(0,7,17);
+ scene.add(new THREE.AmbientLight(0xffffff,0.55));
+ const key=new THREE.DirectionalLight(0xffe0b3,2.2);key.position.set(6,12,8);scene.add(key);
+ const teal=new THREE.PointLight(0x2dd4bf,60,40);teal.position.set(-8,5,6);scene.add(teal);
+ const group=new THREE.Group();scene.add(group);
+ const green=new THREE.MeshStandardMaterial({color:0x10b981,roughness:.35,metalness:.25,emissive:0x064e3b});
+ const red=new THREE.MeshStandardMaterial({color:0xf43f5e,roughness:.35,metalness:.25,emissive:0x4c0519});
+ const gold=new THREE.MeshStandardMaterial({color:0xf59e0b,roughness:.25,metalness:.8});
+ let seed=7;const rnd=()=>{seed=(seed*16807)%2147483647;return seed/2147483647};
+ for(let i=0;i<46;i++){const up=rnd()>0.38,h=0.8+rnd()*4.6,x=-11+i*0.5,z=(rnd()-0.5)*5;
+  const body=new THREE.Mesh(new THREE.BoxGeometry(0.34,h,0.34),up?green:red);body.position.set(x,h/2-2.4,z);group.add(body);
+  const wick=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,h+0.9,6),up?green:red);wick.position.set(x,h/2-2.4,z);group.add(wick)}
+ const ring=new THREE.Mesh(new THREE.TorusGeometry(5.4,0.07,16,120),gold);ring.rotation.x=Math.PI/2.4;ring.position.y=1.4;group.add(ring);
+ const ring2=new THREE.Mesh(new THREE.TorusGeometry(6.6,0.035,12,120),new THREE.MeshStandardMaterial({color:0x2dd4bf,roughness:.3,metalness:.7}));ring2.rotation.x=Math.PI/1.9;ring2.position.y=1.2;group.add(ring2);
+ const pts=[];for(let i=0;i<(innerWidth<680?260:650);i++)pts.push((rnd()-0.5)*30,rnd()*10-3,(rnd()-0.5)*14);
+ const pg=new THREE.BufferGeometry();pg.setAttribute('position',new THREE.Float32BufferAttribute(pts,3));
+ group.add(new THREE.Points(pg,new THREE.PointsMaterial({color:0x99f6e4,size:0.055,transparent:true,opacity:.8})));
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(13,48),new THREE.MeshStandardMaterial({color:0x0b1a2e,roughness:.9}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.45;group.add(floor);
+ let tx=0.35,ty=-0.12,drag=false,px=0,py=0;
+ el.addEventListener('pointerdown',e=>{drag=true;px=e.clientX;py=e.clientY});
+ addEventListener('pointerup',()=>drag=false);
+ el.addEventListener('pointermove',e=>{if(!drag)return;tx+=(e.clientX-px)*0.005;ty=Math.max(-0.7,Math.min(0.5,ty+(e.clientY-py)*0.003));px=e.clientX;py=e.clientY});
+ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let visible=true;new IntersectionObserver(en=>visible=en[0].isIntersecting).observe(el);
+ function size(){const w=el.clientWidth,h=el.clientHeight;renderer.setSize(w,h);camera.aspect=w/h;camera.updateProjectionMatrix()}
+ new ResizeObserver(size).observe(el);size();
+ const clock=new THREE.Clock();
+ (function anim(){requestAnimationFrame(anim);if(!visible||document.hidden)return;const t=clock.getElapsedTime();
+  if(!drag&&!reduced)tx+=0.0016;
+  group.rotation.y+=(tx-group.rotation.y)*0.06;group.rotation.x+=(ty-group.rotation.x)*0.06;
+  group.position.y=reduced?0:Math.sin(t*0.8)*0.16;ring.rotation.z=t*0.15;ring2.rotation.z=-t*0.1;
+  camera.lookAt(0,0.6,0);renderer.render(scene,camera)})();
+}catch(e){document.getElementById('hero3d').style.background='radial-gradient(600px 300px at 70% 30%,#134e4a,transparent),linear-gradient(135deg,#0b1a2e,#071018)'}
+</script>
+</body></html>
